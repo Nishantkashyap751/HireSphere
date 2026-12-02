@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #F1F3F0;
+  --surface: #FFFFFF;
+  --sunk: #E8ECE8;
+  --ink: #14201B;
+  --muted: #56635D;
+  --line: #D6DDD8;
+  --accent: #0F5B4A;
+  --accent-soft: #D9EAE3;
+  --accent-mid: #7FB3A2;
+  --display: 'Bricolage Grotesque', 'Hanken Grotesk', system-ui, sans-serif;
+  --body: 'Hanken Grotesk', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--body);
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--display);
+  }
+
+  .font-mono {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #14201B;
+    -webkit-box-shadow: 0 0 0px 1000px #FFFFFF inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}

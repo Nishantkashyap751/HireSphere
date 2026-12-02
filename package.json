@@ -1,0 +1,15 @@
+{
+  "name": "hiresphere",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"node --env-file=server/.env --watch server/src/server.js\" \"node client/node_modules/vite/bin/vite.js client\"",
+    "server": "npm run dev --prefix server",
+    "client": "npm run dev --prefix client",
+    "seed": "npm run seed --prefix server",
+    "build": "npm run build --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
+

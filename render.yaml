@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: hiresphere-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        fromService:
+          name: hiresphere-web
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: SEED_PASSWORD
+        sync: false
+
+  - type: web
+    name: hiresphere-web
+    runtime: static
+    rootDir: client
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          name: hiresphere-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: VITE_SOCKET_URL
+        fromService:
+          name: hiresphere-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
