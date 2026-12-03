@@ -1,6 +1,13 @@
 # HireSphere
 
-Full-stack Applicant Tracking System (ATS) built with the MERN stack (MongoDB, Express, React, Node.js), Tailwind CSS, and Socket.IO.
+Full-stack Applicant Tracking System (ATS) built with the MERN stack (MongoDB, Express, React, Node.js), Tailwind CSS, Socket.IO, and Cloudinary for file storage.
+
+## Live Demo
+
+- **Frontend:** https://hire-sphere-sage.vercel.app
+- **Backend API:** https://hiresphere-api-l1pf.onrender.com
+
+The app is deployed with backend on Render (Node.js) and frontend on Vercel (React), with MongoDB Atlas for data and Cloudinary for file storage.
 
 ## Project Structure
 
@@ -56,6 +63,10 @@ Full-stack Applicant Tracking System (ATS) built with the MERN stack (MongoDB, E
    MONGO_URI=mongodb://localhost:27017/hiresphere
    JWT_SECRET=replace-with-a-long-random-string
    CLIENT_URL=http://localhost:5173
+   CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>
+   CLOUDINARY_CLOUD_NAME=<cloud_name>
+   CLOUDINARY_API_KEY=<api_key>
+   CLOUDINARY_API_SECRET=<api_secret>
    SEED_PASSWORD=choose-a-password-for-demo-accounts
    ```
 
@@ -94,62 +105,82 @@ Demo accounts:
 
 | Role      | Email                          |
 | --------- | ------------------------------ |
-| Admin     | `admin@hiresphere.test`        |
+| Admin     | `admin@hiresphere.com`        |
 | Recruiter | `recruiter@hiresphere.test`    |
 | Recruiter | `recruiter2@hiresphere.test`   |
 | Candidate | `candidate@hiresphere.test`    |
 | Candidate | `candidate2@hiresphere.test`   |
 | Candidate | `candidate3@hiresphere.test`   |
 
-The seed script also generates simple PDF resumes under `server/uploads/`. That folder is gitignored.
+The seed script uploads resumes to Cloudinary instead of local storage.
 
-## Deploying to Render
+## Deployment
 
-The repository includes `render.yaml`, which creates two services:
+The live deployment uses:
 
-- `hiresphere-api`: Node.js API on Render's free web-service plan.
-- `hiresphere-web`: React static site built by Vite.
+- **Backend:** Render (Node.js) — https://hiresphere-api-l1pf.onrender.com
+- **Frontend:** Vercel (React) — https://hire-sphere-sage.vercel.app
+- **Database:** MongoDB Atlas
+- **File Storage:** Cloudinary (resumes, profile pictures, company logos)
 
-### Blueprint deployment
+### Backend on Render
 
-1. Push this repository to GitHub or GitLab.
-2. Create a MongoDB Atlas cluster and database user.
-3. In Atlas **Network Access**, allow Render traffic. For a demo you can temporarily allow `0.0.0.0/0`; restrict it later if your Render plan provides stable outbound IPs.
-4. In Render, choose **New → Blueprint** and select the repository.
-5. When Render prompts for secret values, provide:
-   - `MONGO_URI`: your MongoDB Atlas connection string
-   - `SEED_PASSWORD`: password for the demo accounts, if you want seeded data
-6. Render automatically generates `JWT_SECRET` and connects `CLIENT_URL`, `VITE_API_URL`, and `VITE_SOCKET_URL` between the two services.
-7. After deployment, run the seed script against the same `MONGO_URI`:
-
-   ```bash
-   npm run seed --prefix server
+1. Create a Render **Web Service** from the GitHub repo
+2. Settings:
+   - Root Directory: `server`
+   - Build Command: `npm install`
+   - Start Command: `npm start`
+3. Environment Variables:
+   ```
+   NODE_ENV=production
+   MONGO_URI=<your Atlas connection string>
+   JWT_SECRET=<long random string>
+   CLIENT_URL=https://<your-vercel-app>.vercel.app
+   CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>
+   CLOUDINARY_CLOUD_NAME=<cloud_name>
+   CLOUDINARY_API_KEY=<api_key>
+   CLOUDINARY_API_SECRET=<api_secret>
    ```
 
-   You can also use Render Shell on the API service if it is available.
+### Frontend on Vercel
 
-### Manual deployment
+1. Create a Vercel project from the same GitHub repo
+2. Settings:
+   - Root Directory: `client`
+   - Framework: Vite (auto-detected)
+3. Environment Variables (set before deploying):
+   ```
+   VITE_API_URL=https://<your-render-app>.onrender.com/api
+   VITE_SOCKET_URL=https://<your-render-app>.onrender.com
+   ```
 
-If you do not use the Blueprint:
+### Notes
 
-1. Create a Render **Web Service** for `server/`:
-   - Build command: `npm ci`
-   - Start command: `npm start`
-   - Environment variables: `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, optional `SEED_PASSWORD`
-2. Create a Render **Static Site** for `client/`:
-   - Build command: `npm ci && npm run build`
-   - Publish directory: `dist`
-   - Environment variables:
-     - `VITE_API_URL=https://your-api-service.onrender.com` or `https://your-api-service.onrender.com/api`
-     - `VITE_SOCKET_URL=https://your-api-service.onrender.com`
-3. Set the API service's `CLIENT_URL` to the static site's URL.
-4. Redeploy the static site after changing `VITE_*` variables because Vite embeds them at build time.
+- Render's free tier sleeps after 15 min idle — first request takes ~30s. Use a cron ping (e.g., cron-job.org) every 5-10 min to keep it awake.
+- `CLIENT_URL` on Render must exactly match the Vercel domain (no trailing slash) for CORS to work.
+- All file uploads go to Cloudinary — no local filesystem storage needed.
 
-Notes:
+## Technology Stack
 
-- Render's free API service sleeps after inactivity, so the first request can take a while.
-- Uploaded files are stored under `server/uploads`. On Render's free plan that filesystem is ephemeral, so uploaded resumes/images may disappear after a restart or redeploy unless you add persistent storage or external file storage.
-- The current password-reset flow returns the reset token in the API response so the demo UI can work without email delivery. Replace it with email-based reset before using the app with real users.
+- **Frontend:** React 18, React Router, Tailwind CSS 4, Socket.IO Client, Axios
+- **Backend:** Node.js, Express, Socket.IO, JWT (bcryptjs)
+- **Database:** MongoDB (Mongoose ODM) — MongoDB Atlas
+- **File Storage:** Cloudinary (resumes, profile pictures, company logos)
+- **Deployment:** Render (backend), Vercel (frontend)
+
+## Key Features
+
+- **Role-based access:** Candidates, Recruiters, and Admins with dedicated dashboards
+- **Job management:** Create, edit, close, and reopen job postings with applicant tracking
+- **Application workflow:** Apply with resume/cover letter, status updates, interview scheduling
+- **Resume parsing:** Extract email, phone, and skills from uploaded PDFs
+- **Real-time notifications:** WebSocket-based notifications for applications and status changes
+- **Company verification:** Admin approval for recruiter companies
+- **Interview management:** Schedule, reschedule, complete interviews with structured feedback
+- **Offer letters:** Generate downloadable offer letters for selected candidates
+- **Admin console:** User/company approval, job moderation, report resolution, activity logs
+
+---
 
 ## How to Use the Site
 
